@@ -1,0 +1,19 @@
+{
+  "name": "Messenger Analyzer",
+  "short_name": "Messenger Analyzer",
+  "description": "A privacy-focused Messenger export analyzer.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#182022",
+  "theme_color": "#800F35",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
