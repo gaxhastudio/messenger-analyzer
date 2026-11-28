@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6d5ce7">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#6d5ce7">
@@ -66,11 +68,17 @@ header {
   display: grid;
   place-items: center;
   border-radius: 12px;
-  background: linear-gradient(135deg, #840C30, #3B4D63);
-  color: #fff;
-  font-size: 21px;
+  overflow: hidden;
+  background: #182022;
+  border: 1px solid #3B4D63;
 }
 
+.logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
 .brand { color: #fff; font-size: 18px; font-weight: 750; }
 .sub { color: #F4DCE7; font-size: 12px; }
 .spacer { flex: 1; }
@@ -352,14 +360,8 @@ footer {
 <header>
   <div class="top">
     <div class="logo" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="23" height="23" fill="none"
-           stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6a7.5 7.5 0 1 1 17-3.5z"/>
-        <circle cx="11" cy="11" r="2.5"/>
-        <path d="m13 13 2 2"/>
-      </svg>
-    </div>
-
+  <img src="icon.svg" alt="">
+  </div>
     <div>
       <div class="brand">Messenger Analyzer</div>
       <div class="sub">Private, local conversation viewer</div>
@@ -1351,6 +1353,14 @@ updateDateFormat();
 const savedTheme = localStorage.getItem('ma-theme') || 'light';
 document.documentElement.dataset.theme = savedTheme;
 $('themeBtn').textContent = savedTheme === 'dark' ? '☀ Light' : '☾ Theme';
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.error("Service worker registration failed:", error));
+  });
+}
 </script>
 </body>
 </html>
