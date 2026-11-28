@@ -1,0 +1,1356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6d5ce7">
+<title>Messenger Analyzer</title>
+
+<style>
+:root {
+  --bg: #F8F3FC;
+  --panel: #FFFFFF;
+  --panel2: #EDE7FA;
+  --text: #302743;
+  --muted: #786B8D;
+  --line: #96749F;
+  --accent: #840C30;
+  --accent2: #F4E5EF;
+  --danger: #B52F60;
+  --shadow: 0 8px 28px #3B214A12;
+}
+
+[data-theme="dark"] {
+  --bg: #191522;
+  --panel: #252031;
+  --panel2: #30283D;
+  --text: #F5EDF8;
+  --muted: #B9AFC5;
+  --line: #493B50;
+  --accent: #B34A70;
+  --accent2: #3D293D;
+  --danger: #FF8195;
+  --shadow: 0 8px 28px #0003;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: linear-gradient(115deg, #700923 0%, #840C30 48%, #922044 68%, #A13A59 76%, #840C30 88%, #700923 100%);
+  border-bottom: 1px solid #6B0927;
+}
+
+.top {
+  max-width: 1150px;
+  margin: auto;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #840C30, #3B4D63);
+  color: #fff;
+  font-size: 21px;
+}
+
+.brand { color: #fff; font-size: 18px; font-weight: 750; }
+.sub { color: #F4DCE7; font-size: 12px; }
+.spacer { flex: 1; }
+
+button, .btn, input, select { font: inherit; }
+
+button, .btn {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+}
+
+button.primary, .btn.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 650;
+}
+
+button:disabled { opacity: .45; cursor: not-allowed; }
+
+main {
+  max-width: 1150px;
+  margin: 22px auto;
+  padding: 0 18px 36px;
+}
+
+.panel {
+  overflow: hidden;
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: 0 5px 18px #49305225;
+}
+
+.pad { padding: 16px; }
+.section-title { margin: 0 0 10px; font-weight: 700; }
+.muted { color: var(--muted); }
+.small { font-size: 12px; }
+.hidden { display: none !important; }
+
+.drop {
+  margin: 12px 0;
+  padding: 17px;
+  border: 1.5px dashed var(--accent);
+  border-radius: 13px;
+  background: var(--accent2);
+  text-align: center;
+}
+
+.drop strong { display: block; margin-bottom: 4px; }
+
+.note {
+  margin-top: 12px;
+  padding: 9px 11px;
+  border-left: 3px solid var(--accent);
+  border-radius: 7px;
+  background: var(--panel2);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.stat {
+  min-width: 0;
+  padding: 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 15px;
+  background: var(--panel2);
+  box-shadow: 0 3px 10px #49305218;
+}
+
+.stat b { display: block; font-size: 21px; }
+.stat span { color: var(--muted); font-size: 12px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 16px;
+  height: calc(100vh - 180px);
+  min-height: 0;
+}
+
+.grid > section { min-width: 0; min-height: 0; }
+
+.grid > section:first-child .list {
+  height: 420px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.grid > section:last-child {
+  display: flex;
+  flex-direction: column;
+}
+
+.grid > section:last-child .messages {
+  flex: 1 1 0;
+  height: 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+input[type="text"], input[type="date"], select {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.list, .messages {
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+}
+
+.person {
+  padding: 11px 13px;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+}
+
+.person:hover, .person.active { background: var(--accent2); }
+.person b { display: block; overflow-wrap: anywhere; }
+.person small { color: var(--muted); overflow-wrap: anywhere; }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.search { flex: 1; min-width: 180px; }
+
+.sender-filter { position: relative; }
+
+#senderMenu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1000;
+  width: 280px;
+  max-width: 85vw;
+  overflow: hidden;
+  border: 1px solid #999;
+  border-radius: 10px;
+  background: var(--panel);
+}
+
+#senderSearch {
+  display: block;
+  width: 100%;
+  margin: 0;
+  border-radius: 8px;
+  border-bottom: 1px solid #999;
+}
+
+#senderOptions {
+  height: 220px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.sender-option {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+}
+
+.sender-option:hover { background: var(--accent2); }
+
+.messages {
+  height: 420px;
+  overflow: auto;
+  padding: 14px;
+}
+
+.msg {
+  margin-bottom: 9px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.msghead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.sender { font-weight: 700; }
+.date { color: var(--muted); font-size: 11px; }
+.content { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.empty {
+  padding: 44px 18px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.load-more { display: block; min-width: 160px; margin: 12px auto 4px; }
+mark { padding: 1px 2px; border-radius: 3px; background: #1677ff; color: #fff; }
+
+footer {
+  padding: 20px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.footer-credit {
+  padding: 20px 0 12px;
+  opacity: .75;
+  font-size: 10px;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    height: auto;
+    gap: 14px;
+  }
+
+  .grid > section { width: 100%; }
+
+  .grid > section:first-child .list {
+    height: 260px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .grid > section:last-child .messages {
+    flex: none;
+    height: 60vh;
+    min-height: 300px;
+    max-height: 600px;
+    overflow-y: auto;
+  }
+
+  .controls > * { max-width: 100%; }
+  .search { width: 100%; min-width: 0; }
+
+  .stats { gap: 6px; }
+  .stat { padding: 10px; }
+  .stat b { font-size: 18px; }
+
+  main { padding: 0 11px 24px; }
+  .top { padding: 11px; }
+  .brand { font-size: 16px; }
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="top">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="23" height="23" fill="none"
+           stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6a7.5 7.5 0 1 1 17-3.5z"/>
+        <circle cx="11" cy="11" r="2.5"/>
+        <path d="m13 13 2 2"/>
+      </svg>
+    </div>
+
+    <div>
+      <div class="brand">Messenger Analyzer</div>
+      <div class="sub">Private, local conversation viewer</div>
+    </div>
+
+    <div class="spacer"></div>
+    <button id="themeBtn" type="button" title="Switch theme">☾ Theme</button>
+  </div>
+</header>
+
+<main>
+  <section class="panel pad">
+    <div class="import-heading" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <div>
+        <h2 class="section-title" style="margin:0">Your conversations</h2>
+        <div class="muted small">Import a Facebook Messenger JSON export to get started.</div>
+      </div>
+
+      <div class="spacer"></div>
+      <label class="btn primary" for="zipFile">＋ Import Facebook ZIP</label>
+      <input id="zipFile" class="hidden" type="file" accept=".zip,application/zip">
+      <label class="btn" for="files">Import JSON files</label>
+      <input id="files" class="hidden" type="file" accept=".json,application/json" multiple>
+    </div>
+
+    <div class="drop" id="drop">
+      <strong>Drop a Facebook ZIP or Messenger JSON files here</strong>
+      <span class="small muted">ZIP import automatically looks for messages/inbox conversation files.</span>
+    </div>
+
+    <div class="note">
+      Privacy: files are read locally in this browser and are never uploaded.
+      ZIP support works with standard, non-encrypted ZIP files using Store or Deflate compression.
+    </div>
+
+    <div id="status" class="small muted" aria-live="polite" style="margin-top:10px">
+      No files imported yet.
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Import statistics">
+    <div class="stat"><b id="statChats">0</b><span>Conversations</span></div>
+    <div class="stat"><b id="statMsgs">0</b><span>Messages loaded</span></div>
+    <div class="stat"><b id="statPeople">0</b><span>Senders</span></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <div class="pad">
+        <h3 class="section-title">People &amp; chats</h3>
+        <input id="chatSearch" type="text" placeholder="Find a conversation…" style="width:100%">
+      </div>
+      <div id="chatList" class="list">
+        <div class="empty">Imported conversations will appear here.</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="pad">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <div>
+            <h3 id="chatTitle" class="section-title" style="margin:0">Message viewer</h3>
+            <div id="chatMeta" class="muted small">Choose a conversation</div>
+          </div>
+          <div class="spacer"></div>
+          <button id="exportBtn" type="button" disabled>Export CSV</button>
+        </div>
+
+        <div class="controls">
+          <input id="messageSearch" class="search" type="text" placeholder="Search messages…" disabled>
+
+          <div class="sender-filter">
+            <button type="button" id="senderToggle" disabled>All senders ▼</button>
+            <div id="senderMenu" class="hidden">
+              <input id="senderSearch" type="text" placeholder="Search senders…" disabled>
+              <div id="senderOptions"></div>
+            </div>
+          </div>
+
+          <select id="datePreset" disabled>
+            <option value="all">All available messages</option>
+            <option value="30">Last 30 days</option>
+            <option value="6m">Last 6 months</option>
+            <option value="1">Last 1 year</option>
+            <option value="2">Last 2 years</option>
+            <option value="3">Last 3 years</option>
+            <option value="4">Last 4 years</option>
+            <option value="5">Last 5 years</option>
+            <option value="custom">Custom date range</option>
+          </select>
+
+          <select id="timezone" disabled>
+            <option value="device">Device timezone</option>
+            <option value="UTC">UTC</option>
+            <option value="Asia/Manila" selected>Philippines (UTC+8)</option>
+            <option value="Asia/Singapore">Singapore</option>
+            <option value="Asia/Kolkata">India</option>
+            <option value="Asia/Dubai">Dubai</option>
+            <option value="Asia/Tokyo">Japan</option>
+            <option value="Europe/London">London</option>
+            <option value="Europe/Paris">Paris</option>
+            <option value="America/New_York">New York</option>
+            <option value="America/Los_Angeles">Los Angeles</option>
+            <option value="Australia/Sydney">Sydney</option>
+          </select>
+
+          <div id="customDates" class="hidden">
+            <label>From <input id="fromDate" type="date" disabled></label>
+            <label>To <input id="toDate" type="date" disabled></label>
+          </div>
+
+          <button id="clearFilters" type="button" disabled>Clear</button>
+        </div>
+      </div>
+
+      <div id="messages" class="messages">
+        <div class="empty">Your messages will appear here after importing a conversation.</div>
+      </div>
+    </section>
+  </div>
+
+  <footer>Messenger Analyzer · Starter build · Works offline after opening this file</footer>
+</main>
+
+<footer class="footer-credit">Created by Gaxha Studio</footer>
+
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const MESSAGE_PAGE_SIZE = 250;
+
+let chats = [];
+let selected = null;
+let selectedSender = 'all';
+let visibleMessages = [];
+let messageDisplayLimit = MESSAGE_PAGE_SIZE;
+let dateFmt;
+let dayFmt;
+
+function setStatus(message) {
+  $('status').textContent = message;
+}
+
+function normName(value) {
+  return typeof value === 'string' && value.trim()
+    ? value.trim()
+    : 'Unknown sender';
+}
+
+function repairMojibake(text) {
+  if (!text) return text;
+
+  return text.replace(
+    /[\u00C2-\u00F4][\u0080-\u00BF]{1,3}(?:[\u00C2-\u00F4][\u0080-\u00BF]{1,3})*/g,
+    part => {
+      try {
+        const bytes = Uint8Array.from([...part], char => char.charCodeAt(0));
+        return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      } catch {
+        return part;
+      }
+    }
+  );
+}
+
+function getTimezone() {
+  const value = $('timezone').value || 'device';
+  return value === 'device'
+    ? Intl.DateTimeFormat().resolvedOptions().timeZone
+    : value;
+}
+
+function updateDateFormat() {
+  const timeZone = getTimezone();
+
+  dateFmt = new Intl.DateTimeFormat(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone
+  });
+
+  dayFmt = new Intl.DateTimeFormat('en-CA', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone
+  });
+}
+
+function dateInTimezone(timestamp) {
+  return dayFmt.format(new Date(timestamp));
+}
+
+function parseChat(data, filename) {
+  if (!data || !Array.isArray(data.messages)) return null;
+
+  const messages = [];
+
+  for (const message of data.messages) {
+    const rawTime = message.timestamp_ms ?? message.timestamp ?? 0;
+    let timestamp = Number(rawTime);
+
+    if (!Number.isFinite(timestamp) || timestamp <= 0) {
+      const parsed = Date.parse(rawTime);
+      timestamp = Number.isFinite(parsed) ? parsed : 0;
+    } else if (timestamp < 1e12) {
+      timestamp *= 1000;
+    }
+
+    const date = timestamp ? new Date(timestamp) : null;
+    if (!date || Number.isNaN(date.getTime())) continue;
+
+    let content = typeof message.content === 'string'
+      ? message.content
+      : typeof message.text === 'string' ? message.text : '';
+
+    content = repairMojibake(content);
+
+    if (!content && (message.share || message.link)) content = '[Shared content]';
+    if (!content && (
+      message.photos || message.videos || message.audio_files ||
+      message.files || message.media
+    )) content = '[Attachment]';
+    if (!content && message.sticker) content = '[Sticker]';
+    if (!content && message.reactions?.length) content = '[Reaction]';
+
+    messages.push({
+      id: message.message_id ?? message.id ?? null,
+      date,
+      timestamp: date.getTime(),
+      sender: normName(message.sender_name || message.senderName),
+      content
+    });
+  }
+
+  if (!messages.length) return null;
+
+  const participants = Array.isArray(data.participants)
+    ? data.participants.map(person => normName(person.name || person))
+    : [];
+
+  const title = repairMojibake(normName(
+    data.title ||
+    data.threadName ||
+    filename.replace(/\.json$/i, '').replace(/[_-]/g, ' ')
+  ));
+
+  messages.sort((a, b) => a.timestamp - b.timestamp);
+
+  return { title, participants, messages, source: filename };
+}
+
+function updateStats() {
+  $('statChats').textContent = chats.length;
+  $('statMsgs').textContent = chats
+    .reduce((total, chat) => total + chat.messages.length, 0)
+    .toLocaleString();
+
+  $('statPeople').textContent = new Set(
+    chats.flatMap(chat => chat.messages.map(message => message.sender))
+  ).size;
+}
+
+function renderChats() {
+  const query = $('chatSearch').value.toLowerCase();
+  const root = $('chatList');
+  root.innerHTML = '';
+
+  const matchingChats = chats
+    .filter(chat =>
+      chat.title.toLowerCase().includes(query) ||
+      chat.participants.join(' ').toLowerCase().includes(query)
+    )
+    .sort((a, b) => a.title.localeCompare(b.title));
+
+  if (!matchingChats.length) {
+    root.innerHTML = '<div class="empty">No matching conversations.</div>';
+    return;
+  }
+
+  for (const chat of matchingChats) {
+    const item = document.createElement('div');
+    const lastMessage = chat.messages[chat.messages.length - 1];
+
+    item.className = 'person' + (selected === chat ? ' active' : '');
+
+    const title = document.createElement('b');
+    title.textContent = chat.title;
+
+    const details = document.createElement('small');
+    details.textContent =
+      `${chat.messages.length.toLocaleString()} messages · ` +
+      `${lastMessage.date ? dateFmt.format(lastMessage.date) : ''}`;
+
+    item.append(title, details);
+    item.addEventListener('click', () => {
+      selected = chat;
+      messageDisplayLimit = MESSAGE_PAGE_SIZE;
+      renderChats();
+      enableFilters();
+      renderMessages();
+    });
+
+    root.appendChild(item);
+  }
+}
+
+function renderSenderOptions() {
+  const root = $('senderOptions');
+  const query = $('senderSearch').value.toLowerCase();
+  root.innerHTML = '';
+
+  const names = [
+    'All senders',
+    ...new Set(selected.messages.map(message => message.sender))
+  ].sort((a, b) => a === 'All senders' ? -1 : b === 'All senders' ? 1 : a.localeCompare(b));
+
+  for (const name of names.filter(value => value.toLowerCase().includes(query))) {
+    const option = document.createElement('button');
+    option.type = 'button';
+    option.className = 'sender-option';
+    option.textContent = name;
+
+    option.addEventListener('click', () => {
+      selectedSender = name === 'All senders' ? 'all' : name;
+      $('senderToggle').textContent = name + ' ▼';
+      $('senderMenu').classList.add('hidden');
+      messageDisplayLimit = MESSAGE_PAGE_SIZE;
+      renderMessages();
+    });
+
+    root.appendChild(option);
+  }
+}
+
+function enableFilters() {
+  [
+    'messageSearch', 'senderSearch', 'senderToggle', 'datePreset',
+    'timezone', 'fromDate', 'toDate', 'clearFilters', 'exportBtn'
+  ].forEach(id => { $(id).disabled = false; });
+
+  selectedSender = 'all';
+  $('senderToggle').textContent = 'All senders ▼';
+  $('senderSearch').value = '';
+  $('senderMenu').classList.add('hidden');
+  renderSenderOptions();
+
+  $('customDates').classList.toggle(
+    'hidden',
+    $('datePreset').value !== 'custom'
+  );
+
+  $('chatTitle').textContent = selected.title;
+  $('chatMeta').textContent =
+    `${selected.messages.length.toLocaleString()} messages · ` +
+    `${selected.participants.join(', ') || 'Participants not listed'}`;
+}
+
+function filtered() {
+  if (!selected) return [];
+
+  const query = $('messageSearch').value.toLowerCase();
+  const senderQuery = $('senderSearch').value.toLowerCase();
+  const preset = $('datePreset').value;
+  const today = dateInTimezone(Date.now());
+
+  let from = '';
+  let to = today;
+
+  if (preset === 'custom') {
+    from = $('fromDate').value;
+    to = $('toDate').value || '9999-12-31';
+  } else if (preset !== 'all') {
+    const date = new Date(today + 'T12:00:00Z');
+
+    if (preset === '30') date.setUTCDate(date.getUTCDate() - 30);
+    else if (preset === '6m') date.setUTCMonth(date.getUTCMonth() - 6);
+    else date.setUTCFullYear(date.getUTCFullYear() - Number(preset));
+
+    from = date.toISOString().slice(0, 10);
+  }
+
+  return selected.messages.filter(message => {
+    const day = dateInTimezone(message.timestamp);
+
+    return (
+      (!from || day >= from) &&
+      day <= to &&
+      (!query || (message.content || '').toLowerCase().includes(query)) &&
+      (!senderQuery || message.sender.toLowerCase().includes(senderQuery)) &&
+      (selectedSender === 'all' || message.sender === selectedSender)
+    );
+  });
+}
+
+function highlightMessage(element, text, query) {
+  if (!query) {
+    element.textContent = text;
+    return;
+  }
+
+  const lowerText = text.toLowerCase();
+  const lowerQuery = query.toLowerCase();
+  let start = 0;
+  let index;
+
+  while ((index = lowerText.indexOf(lowerQuery, start)) !== -1) {
+    element.append(document.createTextNode(text.slice(start, index)));
+
+    const mark = document.createElement('mark');
+    mark.textContent = text.slice(index, index + query.length);
+    element.append(mark);
+
+    start = index + query.length;
+  }
+
+  element.append(document.createTextNode(text.slice(start)));
+}
+
+function renderMessages() {
+  const root = $('messages');
+  root.innerHTML = '';
+  visibleMessages = filtered();
+
+  if (!visibleMessages.length) {
+    root.innerHTML = '<div class="empty">No messages match these filters.</div>';
+    $('chatMeta').textContent = selected
+      ? `${selected.messages.length.toLocaleString()} messages`
+      : 'Choose a conversation';
+    return;
+  }
+
+  const fragment = document.createDocumentFragment();
+  const shown = visibleMessages.slice(0, messageDisplayLimit);
+  const query = $('messageSearch').value.trim();
+
+  for (const message of shown) {
+    const item = document.createElement('div');
+    item.className = 'msg';
+
+    const header = document.createElement('div');
+    header.className = 'msghead';
+
+    const sender = document.createElement('span');
+    sender.className = 'sender';
+    sender.textContent = message.sender;
+
+    const date = document.createElement('span');
+    date.className = 'date';
+    date.textContent = dateFmt.format(message.date);
+
+    const content = document.createElement('div');
+    content.className = 'content';
+
+    highlightMessage(
+      content,
+      message.content || '[Attachment, reaction, or event without text]',
+      query
+    );
+
+    header.append(sender, date);
+    item.append(header, content);
+    fragment.append(item);
+  }
+
+  root.append(fragment);
+
+  $('chatMeta').textContent =
+    `Showing ${shown.length.toLocaleString()} of ` +
+    `${visibleMessages.length.toLocaleString()} matching messages`;
+
+  if (shown.length < visibleMessages.length) {
+    const button = document.createElement('button');
+    const remaining = visibleMessages.length - shown.length;
+
+    button.type = 'button';
+    button.className = 'load-more';
+    button.textContent =
+      `Load next ${Math.min(MESSAGE_PAGE_SIZE, remaining).toLocaleString()} messages`;
+
+    button.addEventListener('click', () => {
+      messageDisplayLimit += MESSAGE_PAGE_SIZE;
+      renderMessages();
+    });
+
+    root.append(button);
+  }
+}
+
+function csvCell(value) {
+  return '"' + String(value ?? '').replace(/"/g, '""') + '"';
+}
+
+function exportCSV() {
+  if (!selected) return;
+
+  const rows = [['Date and Time', 'Sender', 'Message']];
+
+  visibleMessages.forEach(message => {
+    rows.push([
+      dateFmt.format(message.date),
+      message.sender,
+      message.content || '[Attachment, reaction, or event]'
+    ]);
+  });
+
+  const csv = '\ufeff' + rows
+    .map(row => row.map(csvCell).join(','))
+    .join('\r\n');
+
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+
+  link.href = url;
+  link.download =
+    selected.title.replace(/[^\w -]/g, '_') + '_messages.csv';
+
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function importFiles(fileList) {
+  const files = [...fileList].filter(file =>
+    file.name.toLowerCase().endsWith('.json')
+  );
+
+  if (!files.length) {
+    setStatus('Please choose Messenger .json files.');
+    return;
+  }
+
+  let added = 0;
+  let skipped = 0;
+
+  for (let index = 0; index < files.length; index++) {
+    const file = files[index];
+
+    try {
+      setStatus(
+        `Reading JSON ${index + 1} of ${files.length}: ${file.name} ` +
+        `(${(file.size / 1048576).toFixed(1)} MB)…`
+      );
+
+      await new Promise(requestAnimationFrame);
+
+      const data = JSON.parse(await file.text());
+      const chat = parseChat(data, file.name);
+
+      if (chat) {
+        chats.push(chat);
+        added++;
+      } else {
+        skipped++;
+      }
+    } catch {
+      skipped++;
+    }
+
+    await new Promise(requestAnimationFrame);
+  }
+
+  renderChats();
+  updateStats();
+
+  setStatus(
+    `Imported ${added} conversation file(s). ` +
+    (skipped
+      ? `${skipped} file(s) were skipped because they were not readable message JSON.`
+      : '')
+  );
+}
+
+/* ZIP import: read the central directory, then extract one JSON entry at a time. */
+async function readZipDirectory(file) {
+  const tailSize = Math.min(file.size, 65557);
+  const tailOffset = file.size - tailSize;
+  const tail = new Uint8Array(
+    await file.slice(tailOffset).arrayBuffer()
+  );
+  const tailView = new DataView(tail.buffer, tail.byteOffset, tail.byteLength);
+
+  let directoryEnd = -1;
+
+  for (let index = tail.length - 22; index >= 0; index--) {
+    if (tailView.getUint32(index, true) === 0x06054b50) {
+      directoryEnd = index;
+      break;
+    }
+  }
+
+  if (directoryEnd < 0) {
+    throw new Error('This ZIP file does not have a valid directory record.');
+  }
+
+  const count = tailView.getUint16(directoryEnd + 10, true);
+  const directorySize = tailView.getUint32(directoryEnd + 12, true);
+  const directoryOffset = tailView.getUint32(directoryEnd + 16, true);
+
+  if (
+    count === 0xffff ||
+    directorySize === 0xffffffff ||
+    directoryOffset === 0xffffffff
+  ) {
+    throw new Error(
+      'This ZIP64 archive is larger than this version supports. ' +
+      'Please split the export or extract it with 7-Zip and import the JSON files.'
+    );
+  }
+
+  const directoryBytes = new Uint8Array(
+    await file.slice(
+      directoryOffset,
+      directoryOffset + directorySize
+    ).arrayBuffer()
+  );
+
+  const view = new DataView(
+    directoryBytes.buffer,
+    directoryBytes.byteOffset,
+    directoryBytes.byteLength
+  );
+
+  const decoder = new TextDecoder('utf-8');
+  const entries = [];
+  let position = 0;
+
+  for (let index = 0; index < count; index++) {
+    if (
+      position + 46 > directoryBytes.length ||
+      view.getUint32(position, true) !== 0x02014b50
+    ) {
+      throw new Error('The ZIP directory is damaged or unsupported.');
+    }
+
+    const flags = view.getUint16(position + 8, true);
+    const method = view.getUint16(position + 10, true);
+    const compressedSize = view.getUint32(position + 20, true);
+    const uncompressedSize = view.getUint32(position + 24, true);
+    const nameLength = view.getUint16(position + 28, true);
+    const extraLength = view.getUint16(position + 30, true);
+    const commentLength = view.getUint16(position + 32, true);
+    const localOffset = view.getUint32(position + 42, true);
+
+    const name = decoder.decode(
+      directoryBytes.slice(position + 46, position + 46 + nameLength)
+    );
+
+    position += 46 + nameLength + extraLength + commentLength;
+
+    if (
+      name.endsWith('/') ||
+      !name.toLowerCase().endsWith('.json') ||
+      (flags & 1) ||
+      (method !== 0 && method !== 8)
+    ) {
+      continue;
+    }
+
+    entries.push({
+      name,
+      method,
+      flags,
+      compressedSize,
+      uncompressedSize,
+      localOffset
+    });
+  }
+
+  const inboxEntries = entries.filter(entry =>
+    /(^|\/)messages\/inbox\//i.test(entry.name)
+  );
+
+  return inboxEntries.length
+    ? inboxEntries
+    : entries.filter(entry => /message.*\.json$/i.test(entry.name));
+}
+
+async function readZipEntryText(file, entry) {
+  const header = new Uint8Array(
+    await file.slice(
+      entry.localOffset,
+      entry.localOffset + 30
+    ).arrayBuffer()
+  );
+
+  const view = new DataView(header.buffer, header.byteOffset, header.byteLength);
+
+  if (
+    header.length < 30 ||
+    view.getUint32(0, true) !== 0x04034b50
+  ) {
+    throw new Error('Invalid ZIP entry: ' + entry.name);
+  }
+
+  const dataStart =
+    entry.localOffset + 30 +
+    view.getUint16(26, true) +
+    view.getUint16(28, true);
+
+  const compressedData = await file.slice(
+    dataStart,
+    dataStart + entry.compressedSize
+  ).arrayBuffer();
+
+  let rawData = compressedData;
+
+  if (entry.method === 8) {
+    if (typeof DecompressionStream === 'undefined') {
+      throw new Error(
+        'Your browser lacks ZIP decompression support. Please update Edge.'
+      );
+    }
+
+    try {
+      rawData = await new Response(
+        new Blob([compressedData]).stream().pipeThrough(
+          new DecompressionStream('deflate-raw')
+        )
+      ).arrayBuffer();
+    } catch {
+      throw new Error('Could not decompress ' + entry.name + '.');
+    }
+  }
+
+  if (
+    entry.uncompressedSize &&
+    rawData.byteLength !== entry.uncompressedSize
+  ) {
+    throw new Error('The extracted size did not match for ' + entry.name + '.');
+  }
+
+  return new TextDecoder('utf-8').decode(rawData);
+}
+
+function zipConversationFolder(path) {
+  const parts = path.split('/');
+  const inboxIndex = parts.findIndex(
+    part => part.toLowerCase() === 'inbox'
+  );
+
+  return inboxIndex >= 0
+    ? parts.slice(inboxIndex + 1, -1).join('/')
+    : parts.length > 1 ? parts.slice(0, -1).join('/') : '';
+}
+
+async function importZip(file) {
+  if (!file) return;
+
+  $('zipFile').disabled = true;
+  setStatus(
+    `Reading ZIP directory for ${file.name} ` +
+    `(${(file.size / 1048576).toFixed(1)} MB)…`
+  );
+
+  await new Promise(requestAnimationFrame);
+
+  try {
+    const entries = await readZipDirectory(file);
+
+    if (!entries.length) {
+      throw new Error(
+        'No Messenger message JSON files found. Check that your export includes Messages.'
+      );
+    }
+
+    const groups = new Map();
+    let skipped = 0;
+    let processed = 0;
+    let totalMessages = 0;
+
+    for (let index = 0; index < entries.length; index++) {
+      const entry = entries[index];
+
+      setStatus(
+        `Processing JSON ${index + 1} of ${entries.length}: ` +
+        `${entry.name.split('/').pop()} · ` +
+        `${(entry.uncompressedSize / 1048576).toFixed(1)} MB uncompressed`
+      );
+
+      await new Promise(requestAnimationFrame);
+
+      try {
+        const data = JSON.parse(await readZipEntryText(file, entry));
+
+        if (!data || !Array.isArray(data.messages)) {
+          skipped++;
+          continue;
+        }
+
+        const folder = zipConversationFolder(entry.name);
+        const key = folder || entry.name.replace(
+          /message(?:_\d+)?\.json$/i,
+          ''
+        );
+
+        const parsed = parseChat(data, entry.name);
+
+        if (!parsed) {
+          skipped++;
+          continue;
+        }
+
+        if (!groups.has(key)) {
+          groups.set(key, {
+            title: data.title || data.threadName || '',
+            participants: new Set(),
+            messages: [],
+            seen: new Set(),
+            source: entry.name
+          });
+        }
+
+        const group = groups.get(key);
+
+        parsed.participants.forEach(person => group.participants.add(person));
+
+        if (data.title || data.threadName) {
+          group.title = data.title || data.threadName;
+        }
+
+        for (const message of parsed.messages) {
+          if (message.id !== null && message.id !== undefined) {
+            const signature = String(message.id);
+            if (group.seen.has(signature)) continue;
+            group.seen.add(signature);
+          }
+
+          group.messages.push(message);
+          totalMessages++;
+        }
+
+        processed++;
+      } catch {
+        skipped++;
+      }
+
+      await new Promise(requestAnimationFrame);
+    }
+
+    let added = 0;
+
+    for (const [key, group] of groups) {
+      group.messages.sort((a, b) => a.timestamp - b.timestamp);
+      if (!group.messages.length) continue;
+
+      const title = group.title ||
+        key.split('/').filter(Boolean).pop() ||
+        'Messenger conversation';
+
+      chats.push({
+        title: repairMojibake(normName(title)),
+        participants: [...group.participants],
+        messages: group.messages,
+        source: file.name + ' · ' + group.source
+      });
+
+      added++;
+    }
+
+    renderChats();
+    updateStats();
+
+    setStatus(
+      `Imported ${added} conversation(s), ` +
+      `${totalMessages.toLocaleString()} messages from ${file.name}. ` +
+      `Processed ${processed} JSON file(s). ` +
+      (skipped ? `${skipped} file(s) skipped.` : '')
+    );
+  } catch (error) {
+    setStatus('ZIP import error: ' + error.message);
+  } finally {
+    $('zipFile').disabled = false;
+  }
+}
+
+function clearFilters() {
+  $('messageSearch').value = '';
+  $('senderSearch').value = '';
+  $('datePreset').value = 'all';
+  $('fromDate').value = '';
+  $('toDate').value = '';
+  $('customDates').classList.add('hidden');
+
+  messageDisplayLimit = MESSAGE_PAGE_SIZE;
+  renderSenderOptions();
+  renderMessages();
+}
+
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $('themeBtn').textContent = theme === 'dark' ? '☀ Light' : '☾ Dark';
+  localStorage.setItem('ma-theme', theme);
+}
+
+/* Event listeners */
+$('zipFile').addEventListener('change', event => {
+  importZip(event.target.files[0]);
+  event.target.value = '';
+});
+
+$('files').addEventListener('change', event => {
+  importFiles(event.target.files);
+  event.target.value = '';
+});
+
+$('drop').addEventListener('dragover', event => {
+  event.preventDefault();
+  $('drop').style.opacity = '.7';
+});
+
+$('drop').addEventListener('dragleave', () => {
+  $('drop').style.opacity = '1';
+});
+
+$('drop').addEventListener('drop', event => {
+  event.preventDefault();
+  $('drop').style.opacity = '1';
+
+  const files = event.dataTransfer.files;
+  if (files.length === 1 && files[0].name.toLowerCase().endsWith('.zip')) {
+    importZip(files[0]);
+  } else {
+    importFiles(files);
+  }
+});
+
+$('chatSearch').addEventListener('input', renderChats);
+
+$('senderToggle').addEventListener('click', () => {
+  $('senderMenu').classList.toggle('hidden');
+
+  if (!$('senderMenu').classList.contains('hidden')) {
+    $('senderSearch').focus();
+  }
+});
+
+$('messageSearch').addEventListener('input', () => {
+  messageDisplayLimit = MESSAGE_PAGE_SIZE;
+  renderMessages();
+});
+
+$('senderSearch').addEventListener('input', () => {
+  renderSenderOptions();
+  messageDisplayLimit = MESSAGE_PAGE_SIZE;
+  renderMessages();
+});
+
+$('datePreset').addEventListener('change', () => {
+  $('customDates').classList.toggle(
+    'hidden',
+    $('datePreset').value !== 'custom'
+  );
+
+  messageDisplayLimit = MESSAGE_PAGE_SIZE;
+  renderMessages();
+});
+
+$('timezone').addEventListener('change', () => {
+  updateDateFormat();
+  renderChats();
+  if (selected) renderMessages();
+});
+
+['fromDate', 'toDate'].forEach(id => {
+  $(id).addEventListener('input', () => {
+    messageDisplayLimit = MESSAGE_PAGE_SIZE;
+    renderMessages();
+  });
+});
+
+$('clearFilters').addEventListener('click', clearFilters);
+$('exportBtn').addEventListener('click', exportCSV);
+
+$('themeBtn').addEventListener('click', () => {
+  const nextTheme =
+    document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+
+  setTheme(nextTheme);
+});
+
+/* Initial setup */
+updateDateFormat();
+
+const savedTheme = localStorage.getItem('ma-theme') || 'light';
+document.documentElement.dataset.theme = savedTheme;
+$('themeBtn').textContent = savedTheme === 'dark' ? '☀ Light' : '☾ Theme';
+</script>
+</body>
+</html>
